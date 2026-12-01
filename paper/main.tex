@@ -1,84 +1,62 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[conference]{IEEEtran}
+% IEEE conference format (IEEEtran). Tables, figures and number macros come from
+% paper/build_assets.py; the bibliography from refs.bib (style IEEEtranN, numeric).
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern}
-\usepackage[margin=2.4cm]{geometry}
 \usepackage{microtype}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
-\usepackage{tabularx}
-\usepackage{multirow}
 \usepackage{graphicx}
 \usepackage{xcolor}
-\usepackage{caption}
-\usepackage{subcaption}
-\usepackage{enumitem}
+\usepackage[shortlabels]{enumitem}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,fit,calc,backgrounds}
-\usepackage[authoryear,round]{natbib}
+\usepackage[numbers,sort&compress]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
-\captionsetup{font=small,labelfont=bf}
-\setlist{itemsep=2pt,topsep=4pt}
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=*}
 \input{generated/numbers}
 % primitive input avoids "Misplaced \noalign" before \bottomrule
 \makeatletter\newcommand{\tabinput}[1]{\@@input #1.tex }\makeatother
 
-\newcommand{\eg}{e.g.,\ }
-\newcommand{\ie}{i.e.,\ }
-
-\title{\textbf{Keeping Correctness and Preference Apart in AI Mathematics Tutoring}\\[4pt]
-\large Negative Results from Preference Optimisation, a Verified Tutor,\\ and a Simulation Study of When Learner Choice Can Help}
-\author{Hassan Raza Shaikh\\[2pt]\small [Department, Institution]\\[2pt]\small\textit{Draft for supervisor review, November 2026}}
-\date{}
-
 \begin{document}
+
+\title{Keeping Correctness and Preference Apart\\in AI Mathematics Tutoring}
+
+\author{\IEEEauthorblockN{Hassan Raza Shaikh}
+\IEEEauthorblockA{[Department, Institution]\\
+\textit{Draft for supervisor review, November 2026}}}
+
 \maketitle
 
 \begin{abstract}
-\noindent Personalised AI tutors are often expected to learn from what learners prefer. Two
-things can go wrong. The tutor's mathematics may be wrong, and what learners prefer may not
-be what helps them learn. We argue that these concerns should be handled separately.
-Correctness should be guaranteed by construction. Preference should only choose among
-explanations that are already known to be correct, and it should itself be tested against
-learning outcomes. We report three pieces of evidence for this position, on systems of
-linear equations drawn from the OATutor content library.
-
-\textbf{(1)} We fine-tuned two 1.5B-parameter models to solve a system by a \emph{requested}
-method, using computer-algebra-verified multi-method solutions. Showing every arithmetic
-step in the training targets helped the general model (\numFormatDiffGen{}, 95\% CI
-\numFormatCIGen{}). Preference optimisation (DPO) on correct-versus-incorrect pairs lowered
-accuracy in all four conditions tested, by up to \numDpoWorkedDiffMath{}. No fine-tuned
-model clearly exceeded its untrained base. The DPO pairs could be told apart by a
-surface rule in \numSurfaceRuleWorked\% of cases. This is consistent with a known failure
-mode of DPO on low-edit-distance pairs.
-
-\textbf{(2)} We built a tutor in which every displayed equation that can be parsed is checked
-against the true solution (\numBankStepChecked{} equations in the problem bank and
-\numPhaseOneStepChecked{} in all Phase~1 generated solutions, with no failures; matrix-style
-displays are not parsed). The tutor keeps two learner signals
-apart: what the learner \emph{liked} and what \emph{worked}.
-
-\textbf{(3)} In a simulation study specified in code before running (self-reported), with sensitivity
-analysis and replication on a fresh random seed, a mastery-based fading rule beat fixed
-worked examples whenever the simulated learners showed an expertise-reversal effect, and
-lost to them when they did not. A per-learner Thompson-sampling bandit never reliably beat the rule.
-Letting learners choose their help beat the rule only when learners differed substantially
-in what helped them \emph{and} their preferences tracked it strongly. Two apparent findings
-from a single-seed grid failed to replicate and are retracted, and a policy variant tested
-against criteria fixed in advance (self-reported) failed them.
-
-Most of these results agree with earlier empirical work. Our contribution is to bring them
-together into a design and a testable research question: do learners' preferences predict
-what helps them? We also provide a reproducible, verified testbed and a draft classroom
-study design, to be pre-registered, to answer it. A post-hoc audit found that
-\numLeakTestItems{} of the \numTestItems{} Study~1 test items share their system with a
-training problem; we report this and its consequences.
+Personalised AI tutors are often expected to learn from what learners prefer, but a tutor's
+mathematics may be wrong and learners' preferences may not reflect what helps them. We argue
+that correctness should be guaranteed by construction, and that preference should only
+choose among explanations already known to be correct, and be tested against learning. We
+report three pieces of evidence on linear systems from the OATutor library. First,
+fine-tuning two 1.5B-parameter models to solve by a requested method with
+computer-algebra-verified targets: worked targets helped the general model
+(\numFormatDiffGen{}, 95\% CI \numFormatCIGen{}), while DPO on correct-versus-incorrect pairs
+lowered accuracy in all four conditions, and no fine-tuned model clearly beat its base. A
+post-hoc audit found that \numLeakTestItems{} of the \numTestItems{} test items share a
+system with training; we disclose its consequences. Second, a tutor in which every parseable
+displayed equation is checked against the true solution (\numBankStepChecked{} equations, no
+failures), and which records what learners \emph{liked} separately from what \emph{worked}.
+Third, a simulation study with sensitivity analysis and fresh-seed replication: a
+mastery-based fading rule beat fixed worked examples whenever simulated learners showed
+expertise reversal, a per-learner bandit never reliably beat the rule, and learner choice
+helped only when learners differed and their preferences tracked efficacy strongly. Two
+single-seed findings failed to replicate and are retracted. Most results agree with prior
+work; we contribute a verified testbed, a design, and a testable question for classroom
+study.
 \end{abstract}
 
-\vspace{0.5em}
-\noindent\textbf{Keywords:} intelligent tutoring systems; learner control; preference optimisation; DPO; verified explanations; worked examples; simulation; negative results
+\begin{IEEEkeywords}
+intelligent tutoring systems, learner control, preference optimisation, DPO, verified
+explanations, worked examples, simulation, negative results
+\end{IEEEkeywords}
 
 % =====================================================================
 \section{Introduction}
@@ -113,7 +91,7 @@ preference choose only among explanations that are already correct. Then test wh
 preference predicts learning, rather than assume it.}
 \end{quote}
 
-\paragraph{Research questions.}
+\paragraph{Research questions}
 \begin{enumerate}[label=\textbf{RQ\arabic*}]
   \item Can small, locally trainable LLMs be fine-tuned to solve linear systems by a
         requested method, and does preference optimisation on correctness pairs help?
@@ -124,7 +102,7 @@ preference predicts learning, rather than assume it.}
         learners choose?
 \end{enumerate}
 
-\paragraph{Contributions and what is not claimed.}
+\paragraph{Contributions and what is not claimed}
 \begin{itemize}
   \item \textbf{A verified multi-method solution engine and corpus.} It covers real OATutor
         systems solved by six methods. Final answers are checked by exact back-substitution,
@@ -156,7 +134,7 @@ preference predicts learning, rather than assume it.}
 \section{Related work}
 \label{sec:related}
 
-\paragraph{LLM-generated help and its errors.}
+\paragraph{LLM-generated help and its errors}
 \citet{pardos2023learning} compared ChatGPT-generated and human-authored algebra hints in
 OATutor, and reported that 70\% of the ChatGPT hints passed manual quality checks. In a
 larger study ($N = 274$), learning gains from ChatGPT help were not statistically different
@@ -166,7 +144,7 @@ problem by construction, but they need hand-authored content. Our engine sits be
 two. Its content is generated, but deterministically, by a computer algebra system
 \citep{meurer2017sympy}, and it is verified rather than sampled.
 
-\paragraph{Preference optimisation on reasoning tasks.}
+\paragraph{Preference optimisation on reasoning tasks}
 DPO fits a policy directly to preference pairs without a separate reward model
 \citep{rafailov2023direct}. \citet{pal2024smaug} prove that minimising the usual DPO
 objective may push the probability of the \emph{preferred} response down, provided the margin
@@ -178,7 +156,7 @@ log-likelihood term was crucial. Our Phase~1 pairs were offline, constructed rat
 sampled, and nearly identical: the low-edit-distance regime that \citet{pal2024smaug}
 describe, and unlike the on-policy pairs of \citet{pang2024iterative}.
 
-\paragraph{Worked examples, fading and expertise reversal.}
+\paragraph{Worked examples, fading and expertise reversal}
 The expertise-reversal effect \citep{kalyuga2003expertise} is the observation that support
 which helps novices can stop helping, or hinder, more advanced learners. This motivates
 fading worked examples into problem solving \citep{renkl2003structuring}. In a tutored
@@ -186,14 +164,14 @@ setting, \citet{salden2010expertise} studied fading worked examples according to
 learner's progress. Our \emph{mastery rule} is a simple version of this idea. We include it
 as a strong baseline, not as a contribution.
 
-\paragraph{Learner control and learner preferences.}
+\paragraph{Learner control and learner preferences}
 Beyond the near-zero average effect in \citet{karich2014updated}, \citet{mihalca2017accuracy}
 studied, as their title states, the accuracy of metacognitive judgements as a moderator
 of how effective learner control is in problem solving. Our simulation
 parameter $\rho$ (how well stated preference tracks efficacy) is a simple formal stand-in for
 that moderator.
 
-\paragraph{Bandits and reinforcement learning for instruction.}
+\paragraph{Bandits and reinforcement learning for instruction}
 \citet{doroudi2019where} review the use of reinforcement learning for instructional
 sequencing. At large scale, \citet{schmucker2025learning} learned which assistance action
 to show after an incorrect answer, assessing 43,000 assistance actions with multi-armed
@@ -205,7 +183,7 @@ simulation. As \citet{doroudi2017robust} caution, a policy that looks good under
 simulated student model can fail under another. This is why we vary the simulator's
 assumptions (Section~\ref{sec:sens}).
 
-\paragraph{Knowledge tracing and content.}
+\paragraph{Knowledge tracing and content}
 Mastery is estimated with Bayesian Knowledge Tracing \citep{corbett1995knowledge}. Problems
 come from OATutor, an open-source adaptive tutor with CC~BY-licensed content adapted from
 OpenStax textbooks \citep{pardos2023oatutor}.
@@ -214,7 +192,7 @@ OpenStax textbooks \citep{pardos2023oatutor}.
 \section{A verified multi-method solution engine}
 \label{sec:engine}
 
-\paragraph{Source data.}
+\paragraph{Source data}
 We extracted all 13,287 problems from OATutor-Content, pinned to commit \texttt{2f27a59}. Of
 these, 751 are systems-of-equations problems. In OATutor, each problem is solved one way: the
 way its lesson teaches. Multiple methods per problem therefore have to be generated. With the
@@ -225,7 +203,7 @@ run-together and augmented-matrix statements, yields \numBankProblems{} unique s
 (\numBankTwoVar{} with two variables, \numBankThreeVar{} with three) for the tutor's problem
 bank.
 
-\paragraph{Six methods, computed and checked.}
+\paragraph{Six methods, computed and checked}
 For each system, solutions are generated by every applicable method:
 \begin{itemize}
   \item for two variables only: substitution, elimination and graphing;
@@ -242,7 +220,7 @@ solution (\texttt{experiments/check\_phase1\_steps.py}); it found no failures. T
 text still has display blemishes that the tutor's copy fixes, such as $x=3y=3=3$ instead of
 $x=3y=3(1)=3$, and ``$+1y$''.
 
-\paragraph{Step-level check.}
+\paragraph{Step-level check}
 Any equation derived from a linear system holds at the system's solution. So every equation
 displayed in a step must hold when the true solution is substituted. For chains such as
 $x = 3y = 3(1) = 3$ (the tutor's form), all parseable sides must agree. Cramer's-rule determinants are checked
@@ -293,7 +271,7 @@ original equations. 95\% confidence intervals come from a cluster bootstrap that
 the 26 test \emph{problems} (10,000 resamples), because items from the same problem are not
 independent. Contrasts are paired: both conditions use the same resampled problems.
 
-\paragraph{A split flaw found after the fact.}
+\paragraph{A split flaw found after the fact}
 The split was made by OATutor problem identifier, and OATutor reuses some systems across
 courses. A post-hoc audit (\texttt{experiments/check\_split\_leakage.py}) found that
 \numLeakTestProblems{} test problems have exactly the same system as a training problem.
@@ -311,7 +289,7 @@ in either direction. A leakage-free split by system is now available
 
 \subsection{Results}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering\small
 \caption{Study~1: exact answer accuracy on the \numTestItems{} held-out test items (general model: Qwen2.5-1.5B-Instruct; math model: Qwen2.5-Math-1.5B-Instruct), with
 95\% cluster-bootstrap CIs over the \numSplitTest{} test problems. Source:
@@ -326,9 +304,9 @@ Condition & Acc. & 95\% CI & Acc. & 95\% CI \\
 \tabinput{generated/tab_study1}
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering\small
 \caption{Study~1: paired contrasts (difference in accuracy) with 95\% CIs. Bold: the
 interval excludes zero.}
@@ -342,15 +320,15 @@ Contrast & Diff. & 95\% CI & Diff. & 95\% CI \\
 \tabinput{generated/tab_study1_contrasts}
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \includegraphics[width=0.95\linewidth]{generated/fig_study1.pdf}
 \caption{Study~1 accuracy with 95\% CIs. The horizontal line marks the general model's base
 accuracy. Conditions to the right of the dotted line use 1500 SFT iterations.}
 \label{fig:study1}
-\end{figure}
+\end{figure*}
 
 Tables~\ref{tab:study1} and~\ref{tab:study1c} and Figure~\ref{fig:study1} show four
 results.
@@ -374,7 +352,7 @@ results.
         training set.
 \end{enumerate}
 
-\paragraph{Why might DPO hurt? A description of the pairs.}
+\paragraph{Why might DPO hurt? A description of the pairs}
 We measured the \numDpoPairs{} training pairs (\texttt{experiments/dpo\_pair\_diagnostics.py}).
 \begin{itemize}
   \item In \numSurfaceRuleWorked\% of pairs, chosen and rejected can be separated by a surface
@@ -395,7 +373,7 @@ not a causal finding. The decisive experiment is prepared in the repository but 
 run (it needs the original training hardware). It compares offline and on-policy,
 SymPy-graded pairs at two values of $\beta$.
 
-\paragraph{Method-faithfulness.}
+\paragraph{Method-faithfulness}
 The Phase~1 harness checked whether a solution used the requested method by keyword
 matching. Measured on verified gold solutions, keywords wrongly accept up to
 \numKeywordWorstFA{} of other methods' solutions. For example, ``Back-substitute'' in an
@@ -405,7 +383,7 @@ recall $\geq$ \numStructMinRecall{} and false acceptance $\leq$ \numStructWorstF
 same gold set. Its rules were refined on that set, so it still needs validating against
 hand labels of real model outputs before it is used for claims.
 
-\paragraph{Implication.}
+\paragraph{Implication}
 At this scale, fine-tuning did not make the models reliable solvers, and preference
 optimisation on correctness pairs made them worse. A tutor built on such a model would need
 an external correctness guarantee in any case. The rest of the paper therefore takes the
@@ -416,7 +394,7 @@ used for.
 \section{A tutor that keeps correctness and preference apart}
 \label{sec:system}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
   box/.style={draw=black!60, rounded corners=3pt, align=center, font=\small, inner sep=4pt, minimum height=1.15cm, text width=#1},
@@ -449,12 +427,12 @@ used for.
 only selects among already-verified help variants. Efficacy (``worked'') and stated
 preference (``liked'') are recorded separately.}
 \label{fig:arch}
-\end{figure}
+\end{figure*}
 
 Figure~\ref{fig:arch} shows the design. The tutor is a small web application written with
 the Python standard library and SymPy, and it runs offline.
 
-\paragraph{Help variants.}
+\paragraph{Help variants}
 For a target problem and method, the tutor can show one of four kinds of help, ordered from
 most to least support:
 \begin{itemize}
@@ -469,7 +447,7 @@ After the pupil answers, the full verified solution is shown. Answers are graded
 substitution into the original equations, and short diagnoses are given, such as a sign
 error or swapped values.
 
-\paragraph{Two signals, kept apart.}
+\paragraph{Two signals, kept apart}
 For each learner and mastery band (low, mid or high BKT estimate), the tutor keeps two Beta
 posteriors per help type:
 \begin{itemize}
@@ -480,7 +458,7 @@ A teacher-set weight $w$ combines the two when the tutor chooses help:
 $\text{score} = (1-w)\,\text{efficacy} + w\,\text{liking}$. Recording both lets a study ask
 whether they agree, instead of assuming they do.
 
-\paragraph{Modes and study tooling.}
+\paragraph{Modes and study tooling}
 The tutor has four modes for choosing help:
 \begin{itemize}
   \item \emph{fixed}: always the same help, the control condition;
@@ -537,7 +515,7 @@ kept. All results below use the original bandit design.
 
 \subsection{Main results (held-out seed)}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering\small
 \caption{Study~2, held-out seed \numSimSeed{} (\numSimClasses{} classes $\times$
 \numSimLearners{} simulated learners, $T=\numSimT$ problems each): share of skills truly
@@ -553,9 +531,9 @@ Policy & A: no differences & B: honest preferences & C: misleading preferences &
 \tabinput{generated/tab_sim_heldout}
 \bottomrule
 \end{tabular}}
-\end{table}
+\end{table*}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering\small
 \caption{Study~2, held-out seed: paired contrasts, with 95\% CIs over classes. Bold: the
 interval excludes zero.}
@@ -568,15 +546,15 @@ Contrast & A: no differences & B: honest preferences & C: misleading preferences
 \tabinput{generated/tab_sim_contrasts}
 \bottomrule
 \end{tabular}}
-\end{table}
+\end{table*}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \includegraphics[width=\linewidth]{generated/fig_sim_heldout.pdf}
 \caption{Study~2 on the held-out seed: share of skills truly mastered after 30 problems, with
 95\% CIs over 20 classes. The oracle (grey) knows each learner's hidden state.}
 \label{fig:sim}
-\end{figure}
+\end{figure*}
 
 Tables~\ref{tab:sim} and~\ref{tab:simc} and Figure~\ref{fig:sim} show three results.
 \begin{enumerate}
@@ -609,7 +587,7 @@ $T \in \{15, 30, 60\}$. At one setting ($\sigma = 0.6$, $\rho = 0.8$, $T = 30$) 
 compared the default learning table with seven alternatives: a weak-reversal table, a
 no-reversal table, and five random log-normal perturbations of $B$.
 
-\paragraph{A check that could fail.}
+\paragraph{A check that could fail}
 If worked examples are best at \emph{every} level (no expertise reversal), the mastery rule
 should lose to always showing worked examples. At that setting it does: \numNoRevDiff{},
 CI \numNoRevCI{}. So
@@ -620,13 +598,13 @@ worked examples in all \numQOneBetter{} grid cells, in the weak-reversal table
 \numPertHi{}). In two of the perturbed tables, faded help rather than a worked example is
 best even for novices.
 
-\paragraph{Learner choice.}
+\paragraph{Learner choice}
 Figure~\ref{fig:sens} shows learner choice minus the rule for $T = 30$ and 60. Over all
 \numSensCells{} cells (including $T = 15$), learner choice was better in \numQThreeBetter{},
 no different in \numQThreeSame{} and worse in \numQThreeWorse{}. The gains are confined to the corner where learners differ substantially
 \emph{and} their preferences track what helps.
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \includegraphics[width=0.92\linewidth]{generated/fig_sensitivity.pdf}
 \caption{Sensitivity grid (seed \numSensSeed): learner choice minus mastery rule, in share of
@@ -634,9 +612,9 @@ skills mastered. Blue: learner choice better; red: worse; $^*$/bold: 95\% CI exc
 Rows: individual differences $\sigma$. Columns: preference--efficacy match $\rho$. All cells
 share one draw of simulated classes; see Table~\ref{tab:rep} for replication on new classes.}
 \label{fig:sens}
-\end{figure}
+\end{figure*}
 
-\paragraph{Replication on a fresh seed, and two retractions.}
+\paragraph{Replication on a fresh seed, and two retractions}
 On the grid seed, the bandit appeared to beat the rule in \numQTwoBetter{} cells, all at
 $\sigma = 1.0$ with $T \geq 30$. An exploratory follow-up, added after seeing that result,
 found that \emph{random} help beat the rule there too (\numRandRuleGridThirty{} and
@@ -663,7 +641,7 @@ Both claims are retracted. The robust findings replicated:
 \end{itemize}
 At $\sigma = 1.0$ and $\rho = 0.5$, the gain from learner choice was not robust.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering\small
 \caption{Replication on fresh seed \numSwitchSeed{}: paired contrasts in share of skills
 mastered. $^{+}$/$^{-}$: 95\% CI above or below zero. Source:
@@ -676,9 +654,9 @@ $\sigma$ & $\rho$ & $T$ & Rule $-$ fixed & Bandit $-$ rule & Random $-$ rule & C
 \tabinput{generated/tab_replication}
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
-\paragraph{A variant tested against criteria fixed in advance, which failed.}
+\paragraph{A variant tested against criteria fixed in advance, which failed}
 The retracted ``variety'' result had suggested a hybrid policy: follow the rule, but switch
 to the next-nearest help type after each consecutive wrong answer, and return to the rule's
 choice after a right answer. We tested it with success criteria written into the code
@@ -720,7 +698,7 @@ assent. Draft materials are in the repository (\texttt{docs/pilot/}).
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{What is new, and what is not.}
+\paragraph{What is new, and what is not}
 Most individual results here agree with prior work:
 \begin{itemize}
   \item the DPO failure, with \citet{pal2024smaug} and \citet{pang2024iterative};
@@ -744,7 +722,7 @@ to solve linear systems by a requested method, or a tutor design that keeps thes
 signals apart. The search was not systematic, though, and several major indexes were not
 searched, so we make no priority claim.
 
-\paragraph{A methods lesson.}
+\paragraph{A methods lesson}
 A grid of simulation results computed from one random seed shows one draw of simulated
 classes many times. Two of our grid findings (the bandit's gains and the benefit of
 variety) vanished with new classes, and a policy built on one of them failed criteria
@@ -752,7 +730,7 @@ fixed before it was run (self-reported). Simulation-based claims in education ar
 numbers. We suggest they should routinely be replicated with independent draws, and
 include a check that is able to fail, before they inform design.
 
-\paragraph{Limitations.}
+\paragraph{Limitations}
 \begin{itemize}
   \item \textbf{Study~1:}
     \begin{itemize}
@@ -810,17 +788,18 @@ automated tests and AI-run analyses, not external review.
 No human participants were involved in the work reported here. The proposed classroom study
 will require institutional ethics approval and consent before any data collection.
 
-\bibliographystyle{plainnat}
-\bibliography{refs}
 
 % =====================================================================
-\appendix
+\appendices
 \section{Base-model accuracy by method}
 \label{app:base}
-\begin{table}[h]
+Table~\ref{tab:base} gives each untrained model's accuracy on the Study~1 test set, by the
+method requested in the prompt.
+\begin{table}[t]
 \centering\small
 \caption{Untrained base-model accuracy by requested method on the Study~1 test set. Source:
 \texttt{data/train/eval\_*\_base.json}.}
+\label{tab:base}
 \begin{tabular}{lccc}
 \toprule
 Method & Test items & General & Math\\
@@ -832,7 +811,9 @@ Method & Test items & General & Math\\
 
 \section{Method-faithfulness: keyword vs structural check}
 \label{app:faith}
-\begin{table}[h]
+Table~\ref{tab:faith} compares the Phase~1 keyword check with the structural check on
+verified gold solutions.
+\begin{table*}[t]
 \centering\small
 \caption{Recall (the correct method's gold solution is accepted) and false acceptance (other
 methods' gold solutions are accepted) on verified gold solutions. Source:
@@ -847,7 +828,7 @@ Method & Gold & Recall & False acc. & Recall & False acc.\\
 \tabinput{generated/tab_faithfulness}
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \section{Simulator parameters}
 \label{app:sim}
@@ -888,5 +869,8 @@ for their general content. Google Scholar, ERIC, the ACM Digital Library, IEEE X
 were not searched.
 
 The full log, with every query, is in \texttt{paper/LITERATURE\_LOG.md}.
+
+\bibliographystyle{IEEEtranN}
+\bibliography{refs}
 
 \end{document}

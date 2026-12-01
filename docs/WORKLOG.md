@@ -10,6 +10,33 @@ Each entry records **what** was done, **why**, the **result** (including failure
 
 ---
 
+## 2026-12-01: Paper converted to IEEE conference format
+
+**What**
+- `paper/main.tex` now uses the `IEEEtran` conference class: two columns, numbered
+  references (`IEEEtranN`), a condensed abstract with an IEEE keywords block, wide figures
+  and tables spanning both columns, and appendices before the references.
+- Output: `paper/Keeping_Correctness_and_Preference_Apart_IEEE.pdf` (11 pages). The earlier
+  single-column PDF was removed from the tree; it is in git history at commit `e91e9d8`.
+- The content is unchanged except:
+  - the abstract was shortened, and no longer has numbered lists or citations;
+  - the title no longer has a subtitle;
+  - each appendix now has one sentence pointing to its table.
+- The environment's setup script now also installs `texlive-publishers`, which provides
+  `IEEEtran`. It is unproven until a fresh session starts on that environment.
+
+**Findings**
+- Compiles with no unresolved references and no overfull lines.
+- Originality check unchanged: longest shared run is 8 words, the quoted, cited phrase from
+  Schmucker et al.
+- 48 tests pass.
+
+**Next**
+- 11 pages is over many IEEE conference limits (often 6–8). Shorten once a target venue is
+  chosen.
+
+---
+
 ## 2026-11-27: Research paper drafted; review found a Phase 1 split flaw
 
 **Plain-language summary.** We checked whether a real paper is possible, searched the
