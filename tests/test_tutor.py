@@ -63,6 +63,17 @@ def test_every_bank_solution_verifies():
             assert g["correct"], (p["id"], m)
 
 
+def test_step_check_totals_count_the_shipped_bank_and_can_fail():
+    """The published equation count is for the bank as shipped, not the pre-deduplication tally."""
+    import copy
+    checked, unchecked, fails = B.step_check_totals(BANK)
+    assert (checked, unchecked, fails) == (4554, 965, [])
+    bad = copy.deepcopy(BANK[:1])                       # CAN-FAIL CHECK: plant a false equation
+    m = next(iter(bad[0]["methods"]))
+    bad[0]["methods"][m]["steps"].append(f"$${bad[0]['variables'][0]}=987654=1$$")
+    assert B.step_check_totals(bad)[2]
+
+
 def test_step_checker_catches_injected_error():
     """CAN-FAIL CHECK: corrupt one displayed number; the step checker must flag it."""
     p = _p(method="elimination")

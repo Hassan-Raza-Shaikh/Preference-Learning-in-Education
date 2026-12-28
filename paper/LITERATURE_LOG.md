@@ -42,7 +42,7 @@ range of Thompson (1933), which Crossref gives only as "285", so `refs.bib` omit
 
 | Source | How far it was read | Used in the paper for |
 |---|---|---|
-| Pardos & Bhandari 2024 (PLOS ONE) | **abstract** (Crossref abstract field) | 32% of problems failed quality checks; self-consistency reduces this to nearly 0% for algebra; N = 274 |
+| Pardos & Bhandari 2024 (PLOS ONE) | **abstract** (Crossref abstract field) | 32% of problems failed quality checks; self-consistency reduces this to nearly 0% for algebra and 13% for statistics; N = 274 |
 | Wang et al. 2022 (arXiv) | **abstract** (arXiv) | the definition of self-consistency: sample several reasoning paths, then select the most consistent answer by marginalising out the paths |
 | Pardos & Bhandari 2023 (arXiv) | **abstract** | 70% of ChatGPT hints passed manual quality checks |
 | Karich, Burns & Maki 2014 | **abstract** (Crossref) | overall learner-control effect "almost zero (g = 0.05)" |

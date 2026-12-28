@@ -24,8 +24,9 @@ terminal** (`/teacher?key=...`) side by side.
 
 1. **Never wrong.** Solve a problem and get it wrong on purpose. The tutor grades exactly
    and gives a specific hint (for example "check the sign of x"), then shows a full worked
-   solution. Say that every step shown has been checked by a computer algebra system: in the
-   current bank, 5,983 displayed equations were checked with 0 failures.
+   solution. Say that every number in it is computed by a computer algebra system, and that a
+   second check of the 4,554 displayed equations it can read in the current bank found 0
+   failures (965 displays, mostly matrices, can't be read by that check).
 2. **Learner preference.** Choose between the two help types offered (worked example,
    "start me off", method reminder, or try alone), then rate how useful it was. On the
    teacher page, point out "works best" vs "liked most" for that learner.

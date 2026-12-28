@@ -211,6 +211,25 @@ def build_problem(record, stats, parser="v1"):
     }
 
 
+def step_check_totals(problems):
+    """Re-run check_steps over the given bank problems: (checked, unchecked, failures).
+
+    This counts the bank as shipped. The manifest's step_eq_* stats are larger because they
+    are tallied over every generated solution, before duplicate systems are dropped.
+    """
+    checked = unchecked = 0
+    failures = []
+    for p in problems:
+        A, _ = matrices(p)
+        vars_ = [SYMS[v] for v in p["variables"]]
+        ref = [sp.Rational(r) for r in p["reference"]]
+        for m, out in p["methods"].items():
+            c, u, f = check_steps(out["steps"], vars_, ref, detA=sp.Matrix(A).det())
+            checked, unchecked = checked + c, unchecked + u
+            failures += [(p["id"], m, block) for block in f]
+    return checked, unchecked, failures
+
+
 def build(systems_jsonl, out_path, parser="v2"):
     stats = Counter()
     bank, seen = [], {}

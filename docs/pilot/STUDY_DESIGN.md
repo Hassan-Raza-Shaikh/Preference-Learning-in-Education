@@ -93,7 +93,9 @@ preliminary.
 
 - **Primary (full study):** post-test score by arm, adjusted for pre-test (ANCOVA), with
   form order as a covariate. Planned contrasts: `rule − fixed` (RQ1) and
-  `learner_choice − rule` (RQ2).
+  `learner_choice − rule` (RQ2). `learner_choice − fixed` is not planned as evidence about
+  preferences: in simulation even random help beat fixed examples, so a win there could come
+  simply from not always showing a worked example.
 - **Pilot:** descriptive means, gains and bootstrap CIs per arm
   (`python -m tutor.analyze_study`), plus the feasibility measures.
 - **RQ3:** per-pupil agreement between "liked most" and "works best" (≥ 3 observations per

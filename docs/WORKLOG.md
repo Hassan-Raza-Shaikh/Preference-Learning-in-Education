@@ -10,6 +10,48 @@ Each entry records **what** was done, **why**, the **result** (including failure
 
 ---
 
+## 2026-12-28: Separate review of the new abstract and introduction; fixes
+
+**Plain-language summary.** A separate AI reviewer read the new opening of the paper and
+found places where it claimed more than our evidence shows, plus one wrong number. All are
+fixed. The author's outline and its order are unchanged. This is AI review, not peer review.
+
+**What**
+- Ran a review and a confirmation pass; both are recorded in `paper/REVIEW.md` (Round 3).
+- Corrected the abstract and introduction, and carried the principle and the Model, System,
+  Policy layers through the later sections.
+- Added `tutor/choice_vs_fixed.py` (result: `tutor/results/choice_vs_fixed.json`), an
+  exploratory comparison of learner choice with always showing worked examples.
+- Added `tutor.bank.step_check_totals` and a test, so the published count is for the bank
+  as shipped.
+- Figure 1's baseline is now visible, and the draft is dated December 2026.
+
+**Findings**
+- **Wrong number corrected.** The bank has 4,554 checked equations and 965 unparsed
+  displays, not 5,983 and 1,261, which included 55 duplicate systems. Still 0 failures.
+- **Learner choice vs fixed worked examples** (simulated): ahead in 11 of 12 fresh-seed
+  cells, and on the held-out seed even when preferences carried no information (+0.121, CI
+  [+0.085, +0.154]).
+- **Random help also beat fixed examples** in all 6 distinct settings. So "choice beats
+  fixed" in a classroom would not show that preferences are informative.
+- **Repeated comparisons.** "Rule beats fixed in 48/48 and 12/12 cells" is 12 and 6 distinct
+  comparisons, because neither policy uses preferences. The conclusion is unchanged; the
+  evidence is less than the cell counts suggested.
+
+**Decisions**
+- The study keeps `rule - fixed` and `choice - rule` as its planned contrasts, with a note
+  on why `choice - fixed` is not evidence about preferences.
+- Study 1 reports answer accuracy only. Whether the models follow the requested method is
+  stated as not yet measured.
+
+**Next**
+- Hand-label model outputs on the Mac to validate the method check (this answers the other
+  half of RQ1).
+- Hypothesis, untested: sampling several outputs from a local model and keeping only those
+  that pass the exact check could be a stronger baseline than fine-tuning.
+
+---
+
 ## 2026-12-28: Paper merged; abstract and introduction restructured
 
 **Plain-language summary.** The paper is now on `main`. The abstract and introduction were
@@ -53,8 +95,7 @@ and the three-layer design that follow from it.
   stack is not read as a working end-to-end pipeline.
 
 **Next**
-- The revision has not been read by a separate review session; `paper/REVIEW.md` lists
-  what to check.
+- The revision had not been reviewed when this entry was written; see the entry above.
 - A third model (larger, or not from the Qwen family) would strengthen the model-layer
   comparison. It needs new training runs on the Mac.
 
@@ -430,7 +471,8 @@ improve). The rule is now its own mode, and the pilot is designed to test whethe
   - New **step-level check**: every displayed equation must hold at the true solution, and
     Cramer determinants are checked against det(A).
   - Result: 178 systems, 5,983 equations checked, 0 failures; 1,261 matrix displays
-    unchecked by the parser.
+    unchecked by the parser. *(Correction 2026-12-28: these counts include 55 duplicate
+    systems that were then dropped. The shipped bank has 4,554 checked and 965 unchecked.)*
 - `tutor/explanations.py`: four help types (worked example on a similar system, faded,
   outline, none). Faded steps never reveal the answer (checked on every problem).
 - `tutor/grading.py`: exact grading with short diagnoses (sign, swap, one value right).
