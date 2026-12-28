@@ -10,6 +10,7 @@ decimals as stored in the result files (which themselves round to 3-4 decimals).
 """
 import json
 import os
+import sys
 
 import matplotlib
 
@@ -20,6 +21,8 @@ from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm  # noqa: E40
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "paper", "generated")
 os.makedirs(OUT, exist_ok=True)
+sys.path.insert(0, ROOT)
+from tutor.bank import load as load_bank, step_check_totals  # noqa: E402
 
 
 def load(rel):
@@ -47,9 +50,11 @@ macros = {}
 
 # ---------------------------------------------------------------- data and verification
 bank = load("tutor/data/problem_bank.json")["manifest"]
+b_checked, b_unchecked, b_fail = step_check_totals(load_bank())      # the bank as shipped (duplicates removed)
 macros.update(BankProblems=bank["problems"], BankTwoVar=bank["by_n_vars"]["2"], BankThreeVar=bank["by_n_vars"]["3"],
-              BankStepChecked=f"{bank['stats']['step_eq_checked']:,}", BankStepUnchecked=f"{bank['stats']['step_eq_unchecked']:,}",
-              BankStepFailures=len(bank["step_check_failures"]))
+              BankStepChecked=f"{b_checked:,}", BankStepUnchecked=f"{b_unchecked:,}", BankStepFailures=len(b_fail),
+              GenStepChecked=f"{bank['stats']['step_eq_checked']:,}", GenDuplicates=bank["stats"]["duplicate_system"],
+              GenRejected=sum(v for k, v in bank["stats"].items() if k.startswith("reject_")))
 total_checked = total_unchecked = total_fail = 0
 for name in ("multimethod", "multimethod_worked", "multimethod_worked_synth", "multimethod_worked_synth_matched"):
     sc = load(f"data/{name}/step_check.json")
@@ -194,6 +199,30 @@ macros.update(SensSeed=sen["protocol"]["seed"], SensCells=ssum["cells"],
               SensBestHi=f"{ssum['Q2_adaptive_vs_rule']['adaptive_picks_best_range'][1]:.2f}")
 tabs = ssum["Q4_other_tables_rule_minus_fixed"]
 pert = [v["diff"] for k, v in tabs.items() if k.startswith("perturbed")]
+pb = {k: v["contrasts"]["adaptive_outcomes - rule_by_mastery"] for k, v in load("tutor/results/sensitivity.json")["base_variants"].items()
+      if k.startswith("perturbed")}
+pb_wins = [v for v in pb.values() if v["sig"] == "+"]
+assert len(pb_wins) == 1, "text says the bandit beat the rule in exactly one perturbed table"
+macros.update(PertBanditDiff=sgn(pb_wins[0]["diff"]), PertBanditCI=sci(pb_wins[0]["ci"]))
+cf = load("tutor/results/choice_vs_fixed.json")
+for tag, key in (("A", "A_no_individual_differences"), ("B", "B_differences_honest_preferences"),
+                 ("C", "C_differences_misleading_preferences")):
+    c = cf["heldout"]["scenarios"][key]["choice_minus_fixed"]
+    macros.update({f"ChoiceFixed{tag}": sgn(c["diff"]), f"ChoiceFixedCI{tag}": sci(c["ci95"])})
+fr = cf["fresh"]["cells"]
+macros.update(ChoiceFixedRepWins=sum(c["choice_minus_fixed"]["ci95"][0] > 0 for c in fr), ChoiceFixedRepCells=len(fr),
+              RandFixedRepWins=len({(c["sigma"], c["T"]) for c in fr}))
+assert all(c["random_minus_fixed"]["ci95"][0] > 0 for c in fr), "text says random help beat fixed examples in every setting"
+# Rule, random and fixed ignore preferences, so cells differing only in rho are the SAME comparison.
+sj = load("tutor/results/sensitivity.json")
+rf = "rule_by_mastery - fixed_example"
+grid_d = {}
+for c in sj["grid"].values():
+    grid_d.setdefault((c["sigma"], c["T"]), set()).add((c["contrasts"][rf]["diff"], c["contrasts"][rf]["sig"]))
+assert all(len(v) == 1 and next(iter(v))[1] == "+" for v in grid_d.values()), "rule - fixed must repeat across rho and win"
+rep_d = {(k.split(", ")[0], k.split(", ")[2]) for k in sj["replication_fresh_seed"]}
+assert all(v[rf]["sig"] == "+" for v in sj["replication_fresh_seed"].values())
+macros.update(RuleFixedGridDistinct=len(grid_d), RuleFixedRepDistinct=len(rep_d))
 macros.update(WeakRevDiff=sgn(tabs["weak reversal"]["diff"]), PertLo=sgn(min(pert)), PertHi=sgn(max(pert)))
 rep = sen["replication_fresh_seed"]
 with open(os.path.join(OUT, "tab_replication.tex"), "w") as fh:
@@ -250,7 +279,7 @@ for off, mdl, col, name in ((-0.13, "general", BLUE, "Qwen2.5-1.5B-Instruct (gen
     hi = [cir[mdl]["conditions"][k]["ci"][1] - y for y, k in zip(ys, keys)]
     xs = [i + off for i in range(len(keys))]
     ax.errorbar(xs, ys, yerr=[lo, hi], fmt="o", ms=5, color=col, ecolor=col, elinewidth=1.2, capsize=0, label=name)
-ax.axhline(cir["general"]["conditions"]["base"]["acc"], color=GRID, lw=1, zorder=0)
+ax.axhline(cir["general"]["conditions"]["base"]["acc"], color="#555555", lw=1, ls="--", zorder=0)
 ax.axvline(4.5, color=GRID, lw=1, ls=":", zorder=0)
 ax.set_xticks(range(len(keys)), labels, fontsize=7.5)
 ax.set_ylabel("exact answer accuracy (126 test items)")

@@ -12,8 +12,8 @@ problem for local school deployments; how tutor designs can conflate validity, p
 and efficacy; correctness is not preference; one principle; the Model, System, Policy stack
 (new Table I). One reference was added (Wang et al. 2022, self-consistency).
 
-**Not reviewed.** No separate session has read this revision. Points a reviewer should
-check:
+Points flagged for the reviewer at the time (the review followed the same day; see the next
+section):
 - The four reasons self-consistency does not fit local school use (cost, privacy, method
   adherence, no deterministic guarantee) are **arguments from how the method works**, not
   measured findings. No cost figures or privacy cases are cited.
@@ -26,6 +26,50 @@ check:
 **Checks after the revision:** builds with no unresolved references (12 pages);
 originality check longest shared run still 8 words (the quoted, cited Schmucker phrase),
 against 14 abstracts that could be downloaded; self-test passes.
+
+## Round 3: review of the new abstract and introduction (2026-12-28)
+
+A separate AI session reviewed the abstract and Section I against the rest of the paper, the
+code, the result files and the source abstracts. It raised 21 findings: 6 major, 10 minor
+and 5 optional. The drafting session re-checked the factual ones before changing anything.
+
+**Major findings, all confirmed and fixed**
+1. The self-consistency argument concluded in favour of small local models, which Study 1
+   does not support. The text now covers both routes, says only the engine was reliable
+   enough, and states that method adherence and model steps are not measured.
+2. The cost and privacy reasons apply to live generation by a hosted model, not to
+   self-consistency in general. The text now says so.
+3. The bank count was wrong: 5,983 checked and 1,261 unchecked were tallied before 55
+   duplicate systems were dropped. The shipped bank has **4,554 checked and 965 unchecked,
+   0 failures** (`tutor.bank.step_check_totals`, now tested). The text also says that zero
+   failures is guaranteed by construction, and that no solution was rejected in the build.
+4. The abstract's learner-choice claim lacked its comparator (the mastery rule) and one of
+   its two conditions. A post hoc comparison with fixed worked examples was added
+   (`tutor/choice_vs_fixed.py`).
+5. "Worked" (correct after help) was presented as efficacy. It is now called a proxy.
+6. "Passes only verified objects up" was not true of the implementation. Reworded, and the
+   outline help type is disclosed as fixed text outside the engine's checks.
+
+**Minor and optional findings:** all addressed. They include the principle and stack being
+carried into Sections III to IX, the 13% statistics result, a bandit win in one perturbed
+table that had gone unreported, and the abstract's length.
+
+**Confirmation.** The same session then checked the fixes. It found 20 of 21 fixed and one
+partly fixed, no wrong numbers, and seven new wording problems caused by the fixes. The
+important ones, all now fixed:
+- the Conclusion implied that real learners had expressed preferences;
+- "random help beat fixed examples in all 12 cells" counted repeats. Rule, random and fixed
+  ignore preferences, so cells that differ only in rho are the same comparison: 6 distinct
+  comparisons, not 12. The older "rule beats fixed" counts had the same flaw (12 distinct
+  in the 48-cell grid, 6 in the replication) and are now labelled;
+- the cost argument counted against the paper's own stored help.
+
+**Not done:** the final wording fixes were not re-read by the reviewer. The suggested
+baseline of sampling from a local model and keeping only outputs that pass an exact check
+has not been tried.
+
+**Checks:** builds with no unresolved references (12 pages); abstract 250 words; longest
+shared run still 8 words; 49 tests pass.
 
 ## Round 1: adversarial review (2026-11-27)
 

@@ -26,32 +26,31 @@
 
 \author{\IEEEauthorblockN{Hassan Raza Shaikh}
 \IEEEauthorblockA{[Department, Institution]\\
-\textit{Draft for supervisor review, November 2026}}}
+\textit{Draft for supervisor review, December 2026}}}
 
 \maketitle
 
 \begin{abstract}
-Large language models (LLMs) make mathematics explanations cheap to generate, and tutors
-increasingly aim to adapt that help to what each learner prefers. Two problems stand in the
-way. Generated mathematics can be wrong, and the usual remedy, self-consistency voting over a
-large hosted model, adds recurring cost, sends learners' work off school premises, does not
-enforce the method a teacher asked for, and gives no guarantee for any single step a novice
-reads. And what a learner prefers need not be what helps them learn. We propose deciding
-mathematical validity, learner preference and learning efficacy as separate signals, each
-with its own instrument, organised as a three-layer stack. At the model layer, two small,
-locally runnable LLMs, one general and one mathematics-specialised, are fine-tuned to solve
-by a requested method on computer-algebra-verified targets. At the system layer, a tutor
-checks every parseable displayed equation and records what learners liked separately from
-what worked. At the policy layer, rules for choosing help are compared in simulation. On
-linear systems from OATutor, worked targets helped the general model (\numFormatDiffGen{},
-95\% CI \numFormatCIGen{}), DPO on correct-versus-incorrect pairs lowered accuracy in all
-four conditions, and no fine-tuned model clearly beat its base; \numLeakTestItems{} of the
-\numTestItems{} test items share a system with training, which we disclose. The tutor checked
-\numBankStepChecked{} displayed equations with no failures. In simulation, with sensitivity
-analysis and fresh-seed replication, mastery-based fading beat fixed worked examples whenever
-learners showed expertise reversal, a per-learner bandit never reliably beat it, and learner
-choice helped only when preferences tracked efficacy strongly. Two single-seed findings
-failed to replicate and are retracted.
+Large language models (LLMs) make mathematics explanations cheap to generate, and tutors can
+adapt them to learners' preferences. Two problems remain. Generated
+mathematics can be wrong, and a published remedy, self-consistency voting over a large hosted
+model, adds cost, can send learners' work off site, does not check that a requested method
+was used, and cannot guarantee any single step a novice reads. And what a learner prefers
+need not be what helps them learn. We propose deciding mathematical validity, learner
+preference and learning efficacy as separate signals, organised as three layers. Model: two
+small, locally runnable LLMs (general and mathematics-specialised) are fine-tuned on
+computer-algebra-verified solutions. System: a tutor takes its worked solutions only from a
+verified engine, and records what learners liked separately from whether they then answered
+correctly. Policy: rules for choosing help are compared in simulation. On linear systems from
+OATutor, preference optimisation (DPO) on correct-versus-incorrect pairs lowered accuracy in
+all four comparisons, and no fine-tuned model clearly beat its base;
+\numLeakTestItems{} of \numTestItems{} test items share a system with training. All
+\numBankStepChecked{} equations the checker could parse in the tutor's problem bank hold at
+the true solution; \numBankStepUnchecked{} displays, mostly matrices, could not be parsed.
+With simulated learners, fading support as mastery grew beat fixed worked examples when
+lighter help was assumed to suit stronger learners, and lost when it was not. A per-learner
+bandit did not reliably beat fading. Learner choice did so only when learners differed
+substantially and their preferences tracked what helped them.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -65,33 +64,39 @@ explanations, worked examples, simulation, negative results
 
 Large language models (LLMs) make it cheap to produce explanations, hints and worked
 solutions for mathematics practice. They also make it cheap to produce wrong ones. In a
-controlled study using OATutor problems, the help that ChatGPT produced did not pass the
+controlled study, the help that ChatGPT produced did not pass the
 authors' quality checks for about a third of the problems (32\%) \citep{pardos2024chatgpt}.
-A wrong worked step is most likely to mislead the learners it is meant for: novices, who are
+A wrong worked step matters most for the learners it is meant for: novices, who may be
 least able to notice the error.
 
 \paragraph{Why self-consistency does not solve this for schools}
 The same study found that self-consistency sampling \citep{wang2022selfconsistency}, which
 draws several solutions and keeps the most common final answer, brought the failure rate
-close to 0\% for algebra \citep{pardos2024chatgpt}. That is a strong result, but it does not
-settle the problem for a tutor deployed locally in a school, for four reasons.
+close to 0\% for algebra and to 13\% for statistics \citep{pardos2024chatgpt}. That is a
+strong result, but it does not settle the problem for a tutor deployed locally in a school,
+for four reasons. The first two apply when a large hosted model generates help live for each
+learner. The last two apply wherever the model runs.
 \begin{enumerate}[(i)]
-  \item \emph{Cost.} Voting multiplies the number of calls to a large hosted model by the
-        number of samples, for every problem, learner and hint, and the cost recurs for as
-        long as the tutor is in use.
-  \item \emph{Student data privacy.} Sending learners' work to an external service places
-        pupil data outside the school's control, which its data-protection obligations may
-        not allow. A small model running on school hardware keeps that data local.
+  \item \emph{API cost.} Voting multiplies the number of paid model calls by the number of
+        samples, and with live generation that cost recurs for as long as the tutor is in
+        use. Help written once and stored avoids this cost, and is the route our tutor takes,
+        but it still has to be checked, which is where (iii) and (iv) apply.
+  \item \emph{Student data privacy.} Tailoring help to a learner's work through an external
+        service places pupil data outside the school's control, which its data-protection
+        obligations may not allow. Software running on school hardware keeps that data local.
   \item \emph{Method adherence.} Self-consistency selects an answer by marginalising out the
         reasoning paths \citep{wang2022selfconsistency}. It does not check that the solution
         shown uses the method the teacher asked for, such as elimination rather than
-        substitution.
+        substitution. That needs a separate check.
   \item \emph{No deterministic guarantee.} Voting lowers an error rate over a test set; it
         does not certify the particular steps on a learner's screen. A rate close to 0\%
         still allows a wrong step in front of a novice who cannot detect it.
 \end{enumerate}
-Together these point to small, locally run models whose output is checked exactly, not
-voted on.
+Together these point to help that is generated locally and checked exactly. We examine two
+ways to produce it: small fine-tuned LLMs, whose final answers we check
+(Section~\ref{sec:study1}), and a computer-algebra engine that computes every step of each
+solution (Section~\ref{sec:engine}). Only the engine proved reliable enough to supply the
+tutor.
 
 \paragraph{Three signals that tutor designs can conflate}
 A tutor that personalises has to track three different things: \emph{mathematical validity}
@@ -103,22 +108,27 @@ in two directions. The first uses preference machinery to learn validity. This p
 own first phase did so: it used direct preference optimisation (DPO;
 \citealp{rafailov2023direct}) to make small models prefer correct solutions over incorrect
 ones, so the ``preference'' signal was correctness, which a computer algebra system already
-decides exactly. The results were negative (Section~\ref{sec:study1}). The second treats
+decides exactly. Preference training on correctness can help in other set-ups, for example
+with pairs sampled from the model and an added likelihood term \citep{pang2024iterative};
+ours made the models worse (Section~\ref{sec:study1}). The second treats
 preference as a stand-in for efficacy. Learner control has not reliably improved learning: a
 meta-analysis of learner control within educational technology found an overall effect that
 was ``almost zero ($g = 0.05$)'' \citep{karich2014updated}, \citet{kirschner2013learners}
 discuss the belief that learners know best as an educational legend, and
 \citet{pashler2008learning} found that the evidence did not support tailoring instruction to
-learners' stated learning styles.
+learners' stated learning styles. We have not surveyed how common either form is among
+current tutors.
 
 \paragraph{Correctness is not preference}
-Correctness is a property of a solution. It is the same for every learner and can be
-decided exactly. Preference is a property of a learner and an explanation together. It
+Correctness (we use the word interchangeably with validity) is a property of a solution. It
+is the same for every learner and, for the linear systems studied here, can be decided
+exactly. Preference is a property of a learner and an explanation together. It
 varies between learners and over time, and it cannot certify correctness: a learner may
 prefer a short solution that contains a wrong step. Correctness, in turn, cannot choose
 between explanations. A system of equations has many correct worked solutions, and validity
 says nothing about which one a given learner should see. Neither signal can stand in for the
-other, and on the evidence above, preference cannot stand in for efficacy either.
+other, and the evidence above gives no reason to assume that preference can stand in for
+efficacy.
 
 \paragraph{One principle}
 This separation gives the single principle that the rest of the paper develops:
@@ -130,29 +140,34 @@ whether preference predicts learning, rather than assume it.}
 \end{quote}
 
 \paragraph{One stack: Model, System, Policy}
-We turn the principle into a vertical stack of three layers (Table~\ref{tab:stack}). Each
-layer has one job, decides the signal it can decide, and passes only verified objects up to
-the next. The model layer produces solutions by a requested method. The system layer shows
-them and records how learners respond, keeping ``liked'' and ``worked'' apart. The policy
-layer chooses which verified explanation each learner sees. In the current prototype the
-system layer's explanations come from the verified solution engine; the fine-tuned models of
-Study~1 are evaluated offline and are not yet connected to the tutor.
+We turn the principle into a vertical stack of three layers (Table~\ref{tab:stack}), each
+with one job. The model layer produces solutions by a requested method. The system layer
+shows them and records how learners respond, keeping ``liked'' and ``worked'' apart. The
+policy layer chooses which help each learner sees. The rule that ties them together is that
+no worked solution reaches a learner unless it has passed the engine's checks.
+
+Two limits apply to the current prototype. The verified engine, not the fine-tuned models,
+supplies the system layer: the models of Study~1 are evaluated offline and are not connected
+to the tutor. And ``worked'' means that the learner answered correctly after the help. That
+is a quick proxy for efficacy, not a measure of learning, which only the pre- and post-tests
+of the proposed classroom study would provide.
 
 \begin{table}[t]
-\caption{The Model, System, Policy stack, listed top to bottom. Each layer passes only
-verified objects up.}
+\caption{The Model, System, Policy stack, listed top to bottom. In the current prototype the
+verified engine, not the fine-tuned models, supplies the system layer.}
 \label{tab:stack}
 \centering\footnotesize
-\begin{tabular}{@{}p{0.12\columnwidth}p{0.30\columnwidth}p{0.36\columnwidth}p{0.10\columnwidth}@{}}
+\begin{tabular}{@{}p{0.11\columnwidth}p{0.28\columnwidth}p{0.38\columnwidth}p{0.10\columnwidth}@{}}
 \toprule
-Layer & Job & Signal decided, and how & Where \\
+Layer & Job & How each signal is handled & Where \\
 \midrule
-Policy & Choose which verified explanation a learner sees & Preference may choose; efficacy is
-measured, not assumed & \S\ref{sec:study2}, \S\ref{sec:proposed} \\
-System & Show explanations and record responses & Validity of every parseable displayed
-equation, checked at the true solution; liked and worked stored apart & \S\ref{sec:system} \\
-Model & Produce solutions by a requested method & Validity of targets and answers, by
-computer algebra and exact back-substitution & \S\ref{sec:engine}, \S\ref{sec:study1} \\
+Policy & Choose which help a learner sees & Preference may choose; efficacy is simulated here,
+and still to be measured with pupils & \S\ref{sec:study2}, \S\ref{sec:proposed} \\
+System & Show help and record responses & Answers graded exactly; liked and worked stored
+apart & \S\ref{sec:system} \\
+Model & Produce solutions by a requested method & Validity: engine solutions are computed and
+step-checked; LLM final answers are checked by exact back-substitution & \S\ref{sec:engine},
+\S\ref{sec:study1} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -161,8 +176,8 @@ computer algebra and exact back-substitution & \S\ref{sec:engine}, \S\ref{sec:st
 \begin{enumerate}[label=\textbf{RQ\arabic*}]
   \item \emph{Model.} Can small, locally trainable LLMs be fine-tuned to solve linear systems by a
         requested method, and does preference optimisation on correctness pairs help?
-  \item \emph{System.} Can a tutor's displayed mathematics be verified step by step, so that
-        personalisation never trades away correctness?
+  \item \emph{System.} How much of a tutor's displayed mathematics can be verified step by
+        step, so that personalisation chooses only among correct solutions?
   \item \emph{Policy.} Within an explicit learner model, under what conditions should a tutor (a) fade
         support by mastery, (b) learn each learner's best help from outcomes, or (c) let
         learners choose?
@@ -172,10 +187,11 @@ computer algebra and exact back-substitution & \S\ref{sec:engine}, \S\ref{sec:st
 \begin{itemize}
   \item \textbf{A framing of tutor design as three separately decided signals,} validity,
         preference and efficacy, organised as a Model, System, Policy stack. Its
-        ingredients are established; what we add is one design in which each layer's
-        guarantee is checked, and the evidence for each layer reported side by side.
+        ingredients are established; what we add is one design in which correctness is settled
+        before preference is consulted, with the evidence for each layer, including the
+        negative results, reported side by side.
   \item \textbf{A verified multi-method solution engine and corpus.} It covers real OATutor
-        systems solved by six methods. Final answers are checked by exact back-substitution,
+        systems solved by up to six methods. Final answers are checked by exact back-substitution,
         and every parseable displayed equation is checked at the true solution, with checks
         that are shown to catch injected errors (Section~\ref{sec:engine}). Traditional
         intelligent tutors are also correct by construction. The point here is to use that
@@ -188,8 +204,9 @@ computer algebra and exact back-substitution & \S\ref{sec:engine}, \S\ref{sec:st
   \item \textbf{A tutor design and implementation that records ``liked'' and ``worked''
         separately}, with study tooling (randomisation, counterbalanced quizzes,
         privacy-by-design logging) (Section~\ref{sec:system}).
-  \item \textbf{A simulation analysis, specified in code before running (self-reported), with
-        sensitivity and replication}
+  \item \textbf{A simulation analysis with sensitivity and replication}, whose main questions
+        were specified in code before running (self-reported) and whose exploratory additions
+        are labelled
         (Section~\ref{sec:study2}). Its bandit result is in line with real-student work on
         population-level versus personalised policies \citep{schmucker2025learning}. It adds a map of the
         conditions under which learner choice can pay off. The simulator's parameters are
@@ -262,6 +279,8 @@ OpenStax textbooks \citep{pardos2023oatutor}.
 \section{A verified multi-method solution engine}
 \label{sec:engine}
 
+This section and the next cover the model layer. The engine described here decides validity.
+
 \paragraph{Source data}
 We extracted all 13,287 problems from OATutor-Content, pinned to commit \texttt{2f27a59}. Of
 these, 751 are systems-of-equations problems. In OATutor, each problem is solved one way: the
@@ -297,14 +316,20 @@ $x = 3y = 3(1) = 3$ (the tutor's form), all parseable sides must agree. Cramer's
 against $\det(A)$ and $\det(A)\cdot v$, since $v = D_v/D$. Displays the checker cannot parse
 (mostly matrices) are counted as unchecked, though their values are still computed by SymPy.
 \begin{itemize}
-  \item \textbf{Tutor problem bank:} \numBankStepChecked{} equations checked, \numBankStepUnchecked{}
-        unchecked, \numBankStepFailures{} failures.
+  \item \textbf{Tutor problem bank} (\numBankProblems{} systems): \numBankStepChecked{}
+        equations checked, \numBankStepUnchecked{} unchecked, \numBankStepFailures{} failures.
+        Zero failures is guaranteed here, because a solution that fails is not admitted. The
+        informative count is that \numGenRejected{} solutions were rejected while the bank was
+        built, over \numGenStepChecked{} equations, before \numGenDuplicates{} duplicate
+        systems were removed.
   \item \textbf{All four Phase~1 datasets} (terse, worked and two synthetic sets; every
         generated solution, including validation and test systems):
         \numPhaseOneStepChecked{} equations checked, \numPhaseOneStepUnchecked{} unchecked,
         \numPhaseOneStepFailures{} failures.
 \end{itemize}
-The checks can fail. The test suite plants a wrong right-hand side in a step, and a wrong
+The check is necessary, not sufficient: an unrelated equation that happens to hold at the
+solution would pass. Validity therefore rests on SymPy computing every value, with this check
+as a second line of defence. The checks can fail. The test suite plants a wrong right-hand side in a step, and a wrong
 determinant, and asserts that each is detected. Building these checks exposed four bugs,
 fixed before the counts above were produced. Two were in the step checker: a determinant
 name was parsed as a function call, and a list such as $x=3, y=1$ was read as one chain.
@@ -395,7 +420,7 @@ Contrast & Diff. & 95\% CI & Diff. & 95\% CI \\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.95\linewidth]{generated/fig_study1.pdf}
-\caption{Study~1 accuracy with 95\% CIs. The horizontal line marks the general model's base
+\caption{Study~1 accuracy with 95\% CIs. The dashed horizontal line marks the general model's base
 accuracy. Conditions to the right of the dotted line use 1500 SFT iterations.}
 \label{fig:study1}
 \end{figure*}
@@ -451,7 +476,9 @@ elimination solution counts as substitution. A structural check that inspects th
 operations actually performed (Table~\ref{tab:faith} in Appendix~\ref{app:faith}) reaches
 recall $\geq$ \numStructMinRecall{} and false acceptance $\leq$ \numStructWorstFA{} on the
 same gold set. Its rules were refined on that set, so it still needs validating against
-hand labels of real model outputs before it is used for claims.
+hand labels of real model outputs before it is used for claims. We therefore report answer
+accuracy only. Whether the models followed the requested method, the other half of RQ1, is
+not yet measured with a validated check.
 
 \paragraph{Implication}
 At this scale, fine-tuning did not make the models reliable solvers, and preference
@@ -494,12 +521,13 @@ used for.
 \end{scope}
 \end{tikzpicture}
 \caption{Architecture. Correctness is fixed upstream by the verified engine. Preference
-only selects among already-verified help variants. Efficacy (``worked'') and stated
+only selects among help variants whose worked steps are already verified (the outline is
+fixed text with no numbers). Efficacy (``worked'') and stated
 preference (``liked'') are recorded separately.}
 \label{fig:arch}
 \end{figure*}
 
-Figure~\ref{fig:arch} shows the design. The tutor is a small web application written with
+This is the system layer. Figure~\ref{fig:arch} shows the design. The tutor is a small web application written with
 the Python standard library and SymPy, and it runs offline.
 
 \paragraph{Help variants}
@@ -510,7 +538,9 @@ most to least support:
         pair), so the target's answer is never revealed before the pupil answers;
   \item a \emph{faded} solution of the target: at most half of its steps (rounded up), cut
         before any step that would state a final value;
-  \item an \emph{outline} of the method, with no numbers;
+  \item an \emph{outline} of the method, with no numbers. This is fixed text written by the
+        project, so the engine's checks do not apply to it; a teacher should review it before
+        use;
   \item \emph{no help}.
 \end{itemize}
 After the pupil answers, the full verified solution is shown. Answers are graded exactly by
@@ -521,8 +551,9 @@ error or swapped values.
 For each learner and mastery band (low, mid or high BKT estimate), the tutor keeps two Beta
 posteriors per help type:
 \begin{itemize}
-  \item \emph{efficacy}: did the learner solve the problem after this help?
-  \item \emph{liking}: did they choose it or rate it useful?
+  \item \emph{efficacy} (``worked''): did the learner solve the problem after this help? This
+        is an immediate proxy, not a measure of learning;
+  \item \emph{liking} (``liked''): did they choose it or rate it useful?
 \end{itemize}
 A teacher-set weight $w$ combines the two when the tutor chooses help:
 $\text{score} = (1-w)\,\text{efficacy} + w\,\text{liking}$. Recording both lets a study ask
@@ -540,12 +571,14 @@ For classroom studies it supports block randomisation of pupils to conditions,
 counterbalanced parallel pre- and post-test forms built from held-out problems, a
 teacher page protected by a key, and a learner-code allow-list. Logging is privacy-preserving
 by design: it stores pseudonymous codes and the \emph{parsed numbers} of an answer, never
-the raw typed text. The repository's test suite (48 tests) includes deliberately injected
+the raw typed text. The repository's test suite (49 tests) includes deliberately injected
 faults for each safeguard.
 
 % =====================================================================
 \section{Study 2: Simulating help-selection policies}
 \label{sec:study2}
+
+This is the policy layer: given verified solutions, which help should each learner see?
 
 \subsection{Simulated learners}
 We cannot test learning effects without learners. We use simulation only to examine how the
@@ -639,8 +672,9 @@ Tables~\ref{tab:sim} and~\ref{tab:simc} and Figure~\ref{fig:sim} show three resu
         well-optimised population policies. The likely reason is the weak signal: within 30 problems,
         correctness mostly reflects what the learner already knew, not which help they just
         received.
-  \item \textbf{Learner choice depends on whether preferences are honest.} It beats the
-        rule only in scenario B, and it is worse when learners do not differ (scenario A).
+  \item \textbf{Whether learner choice beats the rule depends on whether preferences are
+        honest.} It does so only in scenario B, and it is worse when learners do not differ
+        (scenario A).
         Its gain in B does not come from picking the single best help more often (0.363
         against the rule's 0.373, Table~\ref{tab:sim}). We have not analysed where it
         comes from.
@@ -663,7 +697,8 @@ should lose to always showing worked examples. At that setting it does: \numNoRe
 CI \numNoRevCI{}. So
 the simulator does not guarantee that the rule wins. The rule's advantage rests on expertise
 reversal being real. Where lighter help suits partial learners better, the rule beat fixed
-worked examples in all \numQOneBetter{} grid cells, in the weak-reversal table
+worked examples in all \numQOneBetter{} grid cells (\numRuleFixedGridDistinct{} distinct
+comparisons, since neither policy depends on $\rho$), in the weak-reversal table
 (\numWeakRevDiff{}), and in all five randomly perturbed tables (\numPertLo{} to
 \numPertHi{}). In two of the perturbed tables, faded help rather than a worked example is
 best even for novices.
@@ -673,6 +708,18 @@ Figure~\ref{fig:sens} shows learner choice minus the rule for $T = 30$ and 60. O
 \numSensCells{} cells (including $T = 15$), learner choice was better in \numQThreeBetter{},
 no different in \numQThreeSame{} and worse in \numQThreeWorse{}. The gains are confined to the corner where learners differ substantially
 \emph{and} their preferences track what helps.
+
+\paragraph{Learner choice against fixed worked examples (exploratory)}
+The mastery rule is a demanding comparison. In a post hoc analysis we also compared learner
+choice with always showing worked examples. On the held-out seed it was ahead in scenario B
+(\numChoiceFixedB{}, CI \numChoiceFixedCIB{}) and also in scenario C
+(\numChoiceFixedC{}, CI \numChoiceFixedCIC{}), where preferences carry no information; in
+scenario A the interval includes zero (\numChoiceFixedA{}, CI \numChoiceFixedCIA{}). On the
+fresh seed introduced below it was ahead in \numChoiceFixedRepWins{} of
+\numChoiceFixedRepCells{} cells. Random help also beat fixed examples in all
+\numRandFixedRepWins{} distinct settings of $\sigma$ and $T$ there, so much of this gain may
+come simply from not always showing a worked example, whatever learners prefer. A classroom result that choice beats fixed examples would
+therefore not show that preferences are informative.
 
 \begin{figure*}[t]
 \centering
@@ -693,7 +740,9 @@ personalising.
 
 Every cell of a single-seed grid reuses the same simulated classes, however. Those 8
 ``wins'' were therefore one draw of classes, viewed across four values of $\rho$ (which the
-bandit ignores) and two horizons. We re-ran twelve key cells with new classes (seed
+bandit ignores) and two horizons. (The bandit also beat the rule in one of the five
+perturbed tables, \numPertBanditDiff{}, CI \numPertBanditCI{}, on the same seed. We have not
+tried to replicate that.) We re-ran twelve key cells with new classes (seed
 \numSwitchSeed; Table~\ref{tab:rep}):
 \begin{itemize}
   \item the bandit's gains at $\sigma = 1.0$ disappeared (\numBanditRuleRepThirty{} and
@@ -703,7 +752,8 @@ bandit ignores) and two horizons. We re-ran twelve key cells with new classes (s
 \end{itemize}
 Both claims are retracted. The robust findings replicated:
 \begin{itemize}
-  \item the rule beat fixed worked examples in all 12 cells (\numRepRuleFixedLo{} to
+  \item the rule beat fixed worked examples in all 12 cells, which are
+        \numRuleFixedRepDistinct{} distinct comparisons (\numRepRuleFixedLo{} to
         \numRepRuleFixedHi{});
   \item learner choice beat the rule in all four cells with $\sigma \geq 0.6$ and
         $\rho = 0.9$ (\numRepChoiceLo{} to \numRepChoiceHi{});
@@ -756,6 +806,8 @@ problems.
   \item \textbf{RQ-C} (central): for each pupil, does the help they ``liked most'' coincide
         with the help after which they ``worked best''?
 \end{itemize}
+RQ-B and RQ-C carry the question about preference. Learner choice against fixed examples
+does not, because in simulation even randomly chosen help beat fixed examples.
 
 Detecting an effect of $d = 0.4$ (between Cohen's conventional small and medium) between two
 arms with 80\% power at $\alpha = .05$ needs about 99 pupils per arm, or about 74 per arm
@@ -780,15 +832,16 @@ Most individual results here agree with prior work:
 \end{itemize}
 What this paper adds is the combination:
 \begin{itemize}
-  \item a design that separates correctness (verified upstream) from preference (selection
-        among correct options) and records ``liked'' and ``worked'' as distinct signals;
+  \item a design that treats validity, preference and efficacy as three signals: validity is
+        settled upstream, preference selects among the options that remain, and ``liked'' and
+        ``worked'' are recorded separately;
   \item a verified multi-method corpus from real tutoring content;
   \item a simulation that maps \emph{where} learner choice can pay off, with sensitivity
         analysis and replication;
   \item a concrete question and draft design for a classroom study.
 \end{itemize}
 Our literature search (Appendix~\ref{app:search}) did not surface work on fine-tuning LLMs
-to solve linear systems by a requested method, or a tutor design that keeps these two
+to solve linear systems by a requested method, or a tutor design that keeps these
 signals apart. The search was not systematic, though, and several major indexes were not
 searched, so we make no priority claim.
 
@@ -814,7 +867,8 @@ include a check that is able to fail, before they inform design.
       \item the causal test of the DPO hypothesis has not been run.
     \end{itemize}
   \item \textbf{Method-faithfulness:} the structural check is validated only on gold
-        solutions.
+        solutions, so we report no result on whether model outputs follow the requested
+        method. Nor are the steps inside model outputs checked, only their final answers.
   \item \textbf{Study~2:}
     \begin{itemize}
       \item the learner model is invented and qualitative;
@@ -828,11 +882,16 @@ include a check that is able to fail, before they inform design.
 \section{Conclusion}
 Treating correctness as a preference to be learned did not work for small models here, and a
 computer algebra system can guarantee correctness instead. Preference is better used to
-choose among verified explanations. Even then, a learner's stated preference is only worth
-following if it tracks what actually helps that learner. In our simulations, this held only
-when learners differed substantially in what helped them and judged it accurately. Whether
-real pupils meet those conditions is an empirical question. The verified tutor and study
-design presented here are built to answer it.
+choose among verified explanations. Even then, following it is better than fading by mastery
+only if it tracks what actually helps that learner. In our simulations, this held only
+when learners differed substantially in what helped them and judged it accurately.
+
+The principle was to decide each signal with its own instrument. Here only validity has
+actually been decided, by computer algebra. Preference and efficacy were both simulated; the
+tutor is built to record real learners' choices and answers.
+Whether real pupils differ enough, and judge well enough, for their preferences to be worth
+following is the open question, and the tutor and study design presented here are built to
+answer it.
 
 % =====================================================================
 \section*{Reproducibility}
@@ -842,7 +901,7 @@ Every number in this paper's tables and macros is generated from committed resul
 \texttt{paper/build\_assets.py}. The source data is pinned to OATutor-Content commit
 \texttt{2f27a59}. Seeds are fixed throughout: the split (20260909), the CI bootstrap
 (20261009), the simulation development, held-out, sensitivity and fresh seeds (20261103,
-20270101, 20271201 and 20280101). The 48 automated tests run in continuous integration. The
+20270101, 20271201 and 20280101). The 49 automated tests run in continuous integration. The
 Study~1 training runs require Apple-silicon hardware, and their generations are not
 committed. The pending Study~1 experiments are scripted in \texttt{experiments/onpolicy\_dpo.py}.
 

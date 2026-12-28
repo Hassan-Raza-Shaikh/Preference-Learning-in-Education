@@ -75,9 +75,12 @@ python -m pytest tests -q
   Track A item A4.
 - **New step-level check:** every equation displayed in a worked step must hold when the
   true solution is substituted. Cramer's-rule determinants are checked against det(A).
-  - **5,983** displayed equations checked, **0 failures**.
-  - 1,261 matrix-style displays can't be parsed by the checker; their values are still
+  - **4,554** displayed equations checked in the shipped bank, **0 failures**.
+  - 965 matrix-style displays can't be parsed by the checker; their values are still
     computed by sympy.
+  - *Corrected 2026-12-28:* this section used to say 5,983 and 1,261. Those counts were
+    taken while building the bank, before 55 duplicate systems were removed. No solution
+    was rejected during the build.
   - Built-in self-test: corrupting a step or a determinant must be detected (tests).
 - **Display fixes for learners,** without changing Phase 1 data:
   - back-substitution shows the plugged-in value (`x=3y=3(1)=3`, not `x=3y=3=3`);
@@ -179,7 +182,7 @@ written into `tutor/sensitivity.py` before running it.
 
 | Question | Grid (seed 20271201) | Replication (seed 20280101) | Conclusion |
 |---|---|---|---|
-| Q1: rule vs always-worked-example | Better in **48/48** cells, and in every learning table with an expertise-reversal effect (+0.078 to +0.251) | Better in **12/12** cells (+0.139 to +0.191) | **Robust** |
+| Q1: rule vs always-worked-example | Better in **48/48** cells (12 distinct comparisons: neither policy uses ρ, so cells that differ only in ρ repeat), and in every learning table with an expertise-reversal effect (+0.078 to +0.251) | Better in **12/12** cells (6 distinct comparisons; +0.139 to +0.191) | **Robust** |
 | Q4: can-fail check, no expertise reversal | **Passed:** the rule loses (−0.043 [−0.078, −0.012]) | (not repeated) | The simulator isn't rigged. The rule's advantage rests on expertise reversal being real |
 | Q2: adaptive bandit vs rule | Better in 8 cells, all at σ = 1.0, T ≥ 30 (+0.060) | **Did not replicate:** −0.011 and +0.001, n.s.; worse at σ = 0 | **The bandit never reliably beats the rule.** It picks the best help 0.26–0.28 of the time (chance 0.25) |
 | Q3: learner choice vs rule | Better in 8/48 cells, all with σ ≥ 0.6 and ρ ≥ 0.5 | Better in all 4 cells with σ ≥ 0.6 and ρ = 0.9 (+0.057 to +0.079); **not** at σ = 1.0, ρ = 0.5 (n.s.); worse in all 4 cells with ρ = −0.5 | Choice pays off only when pupils differ **and** their preferences **strongly** track what helps. Misleading preferences reliably make it worse |
@@ -189,6 +192,15 @@ rule at σ = 1.0 (+0.047, +0.056) and read the bandit's gains as "variety, not
 personalisation". On the fresh seed, random help did **not** beat the rule (−0.030
 [−0.065, +0.005] and −0.011, n.s.). That result is retracted: it was added after seeing
 the data and was a property of one set of simulated classes.
+
+**Learner choice against fixed worked examples (exploratory, added 2026-12-28;
+`tutor/choice_vs_fixed.py`).** Q3 compares learner choice with the mastery rule. Against
+always showing a worked example, learner choice was ahead in 11 of 12 fresh-seed cells, and
+on the held-out seed even when preferences carried no information (+0.121, CI [+0.085,
++0.154]). Random help also beat fixed examples in all 6 distinct settings (it ignores
+preferences, so the 12 cells repeat each result). So in a classroom, "choice
+beats fixed" would **not** show that pupils' preferences are informative; "choice vs rule"
+and "liked most vs worked best" are the comparisons that test that.
 
 **Test of "rule + switch" against criteria fixed before running** (self-reported; `tutor/switch_rule.py`, seed 20280101).
 - **Policy:** after each wrong answer, move to the next-nearest help type.
