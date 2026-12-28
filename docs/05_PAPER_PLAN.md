@@ -28,7 +28,7 @@ Check deadlines when ready.
 | Result 3 | **Why** DPO hurts: pair construction vs update strength | Diagnostics: pairs separable by a surface rule in 100% of cases | The on-policy DPO 2×2 (A1 part 2) | needs Mac; **this is the paper's most interesting part** |
 | Result 4 | Synthetic data did not help, even when matched; validation loss misleads | `RESULTS.md` §6; clean-arithmetic hypothesis ruled out (A5) | Real:synthetic ratio sweep (optional) | mostly ready |
 | Metric | Keyword method-faithfulness is unreliable (up to 40% false accepts); a structural check is proposed | `data/train_worked/faithfulness_validation.json` | Agreement with hand labels on real outputs (A2, runbook §1) | needs Mac + ~2 h labelling |
-| Limits | 1.5B / 4-bit, 26 test systems | | Parser v2 could add test systems, but that changes the split, so decide before re-running | decision |
+| Limits | 1.5B / 4-bit, 26 test problems (25 distinct systems); **24 of 126 test items share a system with training** (found 2026-11-27) | `data/train/split_leakage.json` | Re-score without leaked items, then re-run on a split grouped by system (A9); parser v2 could add test systems at the same time | **must fix before submission** |
 
 **Critical path:** runbook §1 (labels), then §2 (on-policy DPO), then §3 (seeds). Then
 write. Estimated 2–3 weeks of Mac time plus writing.
@@ -48,7 +48,7 @@ with pupils' stated preferences and outcomes kept separate.*
 | Separating "liked" from "worked" is necessary: in simulation, learner choice wins only when preferences track efficacy (+0.033 vs −0.033 vs −0.091) | `tutor/results/sim_results_D0_heldout.md`; **sensitivity + fresh-seed replication done 2026-11-04** (`tutor/results/sensitivity.md`): choice beats the rule only when pupils differ (σ ≥ 0.6) *and* preferences strongly track efficacy (ρ = 0.9); misleading preferences reliably hurt | Nothing for P2 |
 | A per-learner bandit does not personalise within one unit (a useful negative result) | design search + held-out results + sensitivity: apparent gains at σ = 1.0 on one seed **did not replicate** on a fresh seed; best-help rate 0.26–0.28 everywhere | Nothing for P2 |
 | The rule's advantage depends on the expertise-reversal effect (can-fail check passed: with no reversal the rule loses, −0.043) | `tutor/results/sensitivity.md` Q4 | Nothing for P2 |
-| Methods point: one-seed grids are one draw of classes; two of our results (bandit gains, random-help gains) failed fresh-seed replication; a pre-registered "rule + switch" variant failed | `tutor/results/sensitivity.md` (replication), `tutor/results/switch_rule.md` | Nothing for P2 |
+| Methods point: one-seed grids are one draw of classes; two of our results (bandit gains, random-help gains) failed fresh-seed replication; a "rule + switch" variant failed criteria fixed before running (self-reported) | `tutor/results/sensitivity.md` (replication), `tutor/results/switch_rule.md` | Nothing for P2 |
 | Ready for classroom studies (randomisation, counterbalanced quizzes, privacy-safe logs, teacher key, BKT fitting) | `tutor/`, `docs/pilot/` | Adult dry run; screenshots; usability notes |
 
 **Critical path:** ~~sensitivity analysis~~ (done 2026-11-04), then the dry run, then
