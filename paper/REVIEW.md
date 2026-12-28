@@ -4,6 +4,29 @@
 only with the paper, the repository and the literature log. They are **not** outside or peer
 review.*
 
+## Revision after review: new abstract and introduction (2026-12-28)
+
+At the author's request, the abstract was restructured (context, problem, method, results)
+and the introduction was rewritten in this order: why self-consistency does not solve the
+problem for local school deployments; how tutor designs can conflate validity, preference
+and efficacy; correctness is not preference; one principle; the Model, System, Policy stack
+(new Table I). One reference was added (Wang et al. 2022, self-consistency).
+
+**Not reviewed.** No separate session has read this revision. Points a reviewer should
+check:
+- The four reasons self-consistency does not fit local school use (cost, privacy, method
+  adherence, no deterministic guarantee) are **arguments from how the method works**, not
+  measured findings. No cost figures or privacy cases are cited.
+- The author's brief said current tutor designs "routinely" conflate the three signals.
+  The paper says they "can" conflate them, because no survey of tutor designs was done.
+  Its two examples are this project's own Phase 1 and the cited learner-control evidence.
+- The stack table describes the design. The fine-tuned models are not yet connected to the
+  tutor, and the introduction says so.
+
+**Checks after the revision:** builds with no unresolved references (12 pages);
+originality check longest shared run still 8 words (the quoted, cited Schmucker phrase),
+against 14 abstracts that could be downloaded; self-test passes.
+
 ## Round 1: adversarial review (2026-11-27)
 
 The first reading was told to find errors. It regenerated `paper/generated/` independently

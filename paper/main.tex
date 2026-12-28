@@ -31,26 +31,27 @@
 \maketitle
 
 \begin{abstract}
-Personalised AI tutors are often expected to learn from what learners prefer, but a tutor's
-mathematics may be wrong and learners' preferences may not reflect what helps them. We argue
-that correctness should be guaranteed by construction, and that preference should only
-choose among explanations already known to be correct, and be tested against learning. We
-report three pieces of evidence on linear systems from the OATutor library. First,
-fine-tuning two 1.5B-parameter models to solve by a requested method with
-computer-algebra-verified targets: worked targets helped the general model
-(\numFormatDiffGen{}, 95\% CI \numFormatCIGen{}), while DPO on correct-versus-incorrect pairs
-lowered accuracy in all four conditions, and no fine-tuned model clearly beat its base. A
-post-hoc audit found that \numLeakTestItems{} of the \numTestItems{} test items share a
-system with training; we disclose its consequences. Second, a tutor in which every parseable
-displayed equation is checked against the true solution (\numBankStepChecked{} equations, no
-failures), and which records what learners \emph{liked} separately from what \emph{worked}.
-Third, a simulation study with sensitivity analysis and fresh-seed replication: a
-mastery-based fading rule beat fixed worked examples whenever simulated learners showed
-expertise reversal, a per-learner bandit never reliably beat the rule, and learner choice
-helped only when learners differed and their preferences tracked efficacy strongly. Two
-single-seed findings failed to replicate and are retracted. Most results agree with prior
-work; we contribute a verified testbed, a design, and a testable question for classroom
-study.
+Large language models (LLMs) make mathematics explanations cheap to generate, and tutors
+increasingly aim to adapt that help to what each learner prefers. Two problems stand in the
+way. Generated mathematics can be wrong, and the usual remedy, self-consistency voting over a
+large hosted model, adds recurring cost, sends learners' work off school premises, does not
+enforce the method a teacher asked for, and gives no guarantee for any single step a novice
+reads. And what a learner prefers need not be what helps them learn. We propose deciding
+mathematical validity, learner preference and learning efficacy as separate signals, each
+with its own instrument, organised as a three-layer stack. At the model layer, two small,
+locally runnable LLMs, one general and one mathematics-specialised, are fine-tuned to solve
+by a requested method on computer-algebra-verified targets. At the system layer, a tutor
+checks every parseable displayed equation and records what learners liked separately from
+what worked. At the policy layer, rules for choosing help are compared in simulation. On
+linear systems from OATutor, worked targets helped the general model (\numFormatDiffGen{},
+95\% CI \numFormatCIGen{}), DPO on correct-versus-incorrect pairs lowered accuracy in all
+four conditions, and no fine-tuned model clearly beat its base; \numLeakTestItems{} of the
+\numTestItems{} test items share a system with training, which we disclose. The tutor checked
+\numBankStepChecked{} displayed equations with no failures. In simulation, with sensitivity
+analysis and fresh-seed replication, mastery-based fading beat fixed worked examples whenever
+learners showed expertise reversal, a per-learner bandit never reliably beat it, and learner
+choice helped only when preferences tracked efficacy strongly. Two single-seed findings
+failed to replicate and are retracted.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -65,45 +66,114 @@ explanations, worked examples, simulation, negative results
 Large language models (LLMs) make it cheap to produce explanations, hints and worked
 solutions for mathematics practice. They also make it cheap to produce wrong ones. In a
 controlled study using OATutor problems, the help that ChatGPT produced did not pass the
-authors' quality checks for about a third of the problems (32\%). Self-consistency sampling
-brought this close to 0\% for algebra
-\citep{pardos2024chatgpt}. A wrong worked step is most likely to mislead the learners it is meant
-for: novices, who are least able to notice the error.
+authors' quality checks for about a third of the problems (32\%) \citep{pardos2024chatgpt}.
+A wrong worked step is most likely to mislead the learners it is meant for: novices, who are
+least able to notice the error.
 
-A second, quieter problem concerns \emph{personalisation}. It is attractive to build tutors
-that adapt to what each learner prefers, such as the kind of help they choose or the
-explanations they rate highly. But learner control has not reliably improved learning. A
+\paragraph{Why self-consistency does not solve this for schools}
+The same study found that self-consistency sampling \citep{wang2022selfconsistency}, which
+draws several solutions and keeps the most common final answer, brought the failure rate
+close to 0\% for algebra \citep{pardos2024chatgpt}. That is a strong result, but it does not
+settle the problem for a tutor deployed locally in a school, for four reasons.
+\begin{enumerate}[(i)]
+  \item \emph{Cost.} Voting multiplies the number of calls to a large hosted model by the
+        number of samples, for every problem, learner and hint, and the cost recurs for as
+        long as the tutor is in use.
+  \item \emph{Student data privacy.} Sending learners' work to an external service places
+        pupil data outside the school's control, which its data-protection obligations may
+        not allow. A small model running on school hardware keeps that data local.
+  \item \emph{Method adherence.} Self-consistency selects an answer by marginalising out the
+        reasoning paths \citep{wang2022selfconsistency}. It does not check that the solution
+        shown uses the method the teacher asked for, such as elimination rather than
+        substitution.
+  \item \emph{No deterministic guarantee.} Voting lowers an error rate over a test set; it
+        does not certify the particular steps on a learner's screen. A rate close to 0\%
+        still allows a wrong step in front of a novice who cannot detect it.
+\end{enumerate}
+Together these point to small, locally run models whose output is checked exactly, not
+voted on.
+
+\paragraph{Three signals that tutor designs can conflate}
+A tutor that personalises has to track three different things: \emph{mathematical validity}
+(is the explanation correct?), \emph{learner preference} (does this learner like it, or
+choose it?) and \emph{pedagogical efficacy} (does it help this learner learn?). Each is
+decided by a different instrument: validity by exact checking, preference by asking or
+observing the learner, and efficacy only by measuring learning. Tutor designs can blur them
+in two directions. The first uses preference machinery to learn validity. This project's
+own first phase did so: it used direct preference optimisation (DPO;
+\citealp{rafailov2023direct}) to make small models prefer correct solutions over incorrect
+ones, so the ``preference'' signal was correctness, which a computer algebra system already
+decides exactly. The results were negative (Section~\ref{sec:study1}). The second treats
+preference as a stand-in for efficacy. Learner control has not reliably improved learning: a
 meta-analysis of learner control within educational technology found an overall effect that
-was ``almost zero ($g = 0.05$)'' \citep{karich2014updated}. \citet{kirschner2013learners} discuss the belief that learners know
-best as an educational legend, and \citet{pashler2008learning} found that the evidence did
-not support tailoring instruction to learners' stated learning styles.
+was ``almost zero ($g = 0.05$)'' \citep{karich2014updated}, \citet{kirschner2013learners}
+discuss the belief that learners know best as an educational legend, and
+\citet{pashler2008learning} found that the evidence did not support tailoring instruction to
+learners' stated learning styles.
 
-This paper starts from a project that initially merged these two concerns. Its first phase
-used \emph{preference optimisation} (DPO; \citealp{rafailov2023direct}) to make small models
-prefer correct solutions over incorrect ones. The preference signal there was
-correctness, which a computer algebra system can already decide exactly. The results
-(Section~\ref{sec:study1}) were negative. That led us to the position this paper
-develops:
+\paragraph{Correctness is not preference}
+Correctness is a property of a solution. It is the same for every learner and can be
+decided exactly. Preference is a property of a learner and an explanation together. It
+varies between learners and over time, and it cannot certify correctness: a learner may
+prefer a short solution that contains a wrong step. Correctness, in turn, cannot choose
+between explanations. A system of equations has many correct worked solutions, and validity
+says nothing about which one a given learner should see. Neither signal can stand in for the
+other, and on the evidence above, preference cannot stand in for efficacy either.
+
+\paragraph{One principle}
+This separation gives the single principle that the rest of the paper develops:
 
 \begin{quote}
-\emph{Keep correctness and preference apart. Guarantee correctness by construction. Let
-preference choose only among explanations that are already correct. Then test whether
-preference predicts learning, rather than assume it.}
+\emph{Decide each signal with the instrument that can decide it. Guarantee correctness by
+construction, let preference choose only among explanations already verified, and test
+whether preference predicts learning, rather than assume it.}
 \end{quote}
+
+\paragraph{One stack: Model, System, Policy}
+We turn the principle into a vertical stack of three layers (Table~\ref{tab:stack}). Each
+layer has one job, decides the signal it can decide, and passes only verified objects up to
+the next. The model layer produces solutions by a requested method. The system layer shows
+them and records how learners respond, keeping ``liked'' and ``worked'' apart. The policy
+layer chooses which verified explanation each learner sees. In the current prototype the
+system layer's explanations come from the verified solution engine; the fine-tuned models of
+Study~1 are evaluated offline and are not yet connected to the tutor.
+
+\begin{table}[t]
+\caption{The Model, System, Policy stack, listed top to bottom. Each layer passes only
+verified objects up.}
+\label{tab:stack}
+\centering\footnotesize
+\begin{tabular}{@{}p{0.12\columnwidth}p{0.30\columnwidth}p{0.36\columnwidth}p{0.10\columnwidth}@{}}
+\toprule
+Layer & Job & Signal decided, and how & Where \\
+\midrule
+Policy & Choose which verified explanation a learner sees & Preference may choose; efficacy is
+measured, not assumed & \S\ref{sec:study2}, \S\ref{sec:proposed} \\
+System & Show explanations and record responses & Validity of every parseable displayed
+equation, checked at the true solution; liked and worked stored apart & \S\ref{sec:system} \\
+Model & Produce solutions by a requested method & Validity of targets and answers, by
+computer algebra and exact back-substitution & \S\ref{sec:engine}, \S\ref{sec:study1} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Research questions}
 \begin{enumerate}[label=\textbf{RQ\arabic*}]
-  \item Can small, locally trainable LLMs be fine-tuned to solve linear systems by a
+  \item \emph{Model.} Can small, locally trainable LLMs be fine-tuned to solve linear systems by a
         requested method, and does preference optimisation on correctness pairs help?
-  \item Can a tutor's displayed mathematics be verified step by step, so that
+  \item \emph{System.} Can a tutor's displayed mathematics be verified step by step, so that
         personalisation never trades away correctness?
-  \item Within an explicit learner model, under what conditions should a tutor (a) fade
+  \item \emph{Policy.} Within an explicit learner model, under what conditions should a tutor (a) fade
         support by mastery, (b) learn each learner's best help from outcomes, or (c) let
         learners choose?
 \end{enumerate}
 
 \paragraph{Contributions and what is not claimed}
 \begin{itemize}
+  \item \textbf{A framing of tutor design as three separately decided signals,} validity,
+        preference and efficacy, organised as a Model, System, Policy stack. Its
+        ingredients are established; what we add is one design in which each layer's
+        guarantee is checked, and the evidence for each layer reported side by side.
   \item \textbf{A verified multi-method solution engine and corpus.} It covers real OATutor
         systems solved by six methods. Final answers are checked by exact back-substitution,
         and every parseable displayed equation is checked at the true solution, with checks

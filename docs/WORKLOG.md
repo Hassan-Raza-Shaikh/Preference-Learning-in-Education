@@ -10,6 +10,56 @@ Each entry records **what** was done, **why**, the **result** (including failure
 
 ---
 
+## 2026-12-28: Paper merged; abstract and introduction restructured
+
+**Plain-language summary.** The paper is now on `main`. The abstract and introduction were
+rewritten to follow the author's outline: first why the usual fix for wrong AI maths
+(asking a big online model several times and taking a vote) does not suit schools, then why
+"correct", "liked" and "helps learning" are three different things, then the one principle
+and the three-layer design that follow from it.
+
+**What**
+- Merged the paper PR:
+  [Hassan-Raza-Shaikh/Preference-Learning-in-Education#4](https://github.com/Hassan-Raza-Shaikh/Preference-Learning-in-Education/pull/4)
+  (merge commit `f053c33`; CI passed on its head commit).
+- Abstract: now runs context, problem, method, results. It states that Study 1 uses two
+  LLMs (general and mathematics-specialised).
+- Introduction, in this order:
+  1. why self-consistency voting does not solve the problem for local school deployments:
+     recurring cost, student data privacy, adherence to the requested method, and no
+     deterministic guarantee for novices;
+  2. three signals tutor designs can conflate: validity, preference, efficacy;
+  3. correctness is not preference;
+  4. one principle;
+  5. the Model, System, Policy stack (new Table I).
+- Each research question is tagged with its layer, and the contributions list opens with
+  the framing.
+- Added one reference: Wang et al. 2022 (self-consistency), checked on arXiv. Logged in
+  `paper/LITERATURE_LOG.md`.
+
+**Findings**
+- Builds with no unresolved references; 12 pages (was 11).
+- Originality check: longest shared run still 8 words (the quoted, cited Schmucker phrase),
+  against 14 downloadable abstracts; self-test passes.
+- The Pardos & Bhandari abstract supports the self-consistency sentence as written
+  ("reducible to nearly 0% for algebra problems").
+
+**Decisions**
+- The brief said tutor designs "routinely" conflate the three signals. The paper says
+  "can", because no survey of tutor designs was done.
+- The four reasons are presented as arguments from how self-consistency works, with no
+  invented cost or privacy figures.
+- The introduction says the fine-tuned models are not yet connected to the tutor, so the
+  stack is not read as a working end-to-end pipeline.
+
+**Next**
+- The revision has not been read by a separate review session; `paper/REVIEW.md` lists
+  what to check.
+- A third model (larger, or not from the Qwen family) would strengthen the model-layer
+  comparison. It needs new training runs on the Mac.
+
+---
+
 ## 2026-12-01: Paper converted to IEEE conference format
 
 **What**

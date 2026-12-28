@@ -42,6 +42,6 @@ its setup script.
 - **The AI-use statement** in the paper says how Claude Code was used. Keep it.
 - **Placeholders.** The author block has an `[Department, Institution]` placeholder. Fill
   it in, and add your supervisor where appropriate.
-- **Length.** The IEEE version is 11 pages including appendices. Many IEEE conferences
+- **Length.** The IEEE version is 12 pages including appendices. Many IEEE conferences
   limit papers to 6–8 pages (check the target venue). If needed, shorten by moving
   appendices and some tables to supplementary material.
