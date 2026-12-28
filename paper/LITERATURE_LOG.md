@@ -31,6 +31,7 @@ The tool was a general web search engine (US results). All queries were run once
 | 18 | verified worked solutions computer algebra generated step-by-step explanations intelligent tutoring correct by construction LLM hints | LLM-accuracy studies; LeanTutor (title only); not cited |
 | 19 | learner control effectiveness moderated by absolute accuracy metacognitive judgments genetics problem solving 86 undergraduates full restricted learner control | Mihalca et al. 2017 |
 | 20 | Qwen2.5-Math technical report math expert model self-improvement 2024 arXiv | Yang et al. 2024 |
+| 21 | (2026-12-28, direct lookup, not a search) arXiv abstract page 2203.11171 | Wang et al. 2022, self-consistency; added for the revised introduction |
 
 ## 2. What was opened, and how far each cited source was read
 
@@ -42,6 +43,7 @@ range of Thompson (1933), which Crossref gives only as "285", so `refs.bib` omit
 | Source | How far it was read | Used in the paper for |
 |---|---|---|
 | Pardos & Bhandari 2024 (PLOS ONE) | **abstract** (Crossref abstract field) | 32% of problems failed quality checks; self-consistency reduces this to nearly 0% for algebra; N = 274 |
+| Wang et al. 2022 (arXiv) | **abstract** (arXiv) | the definition of self-consistency: sample several reasoning paths, then select the most consistent answer by marginalising out the paths |
 | Pardos & Bhandari 2023 (arXiv) | **abstract** | 70% of ChatGPT hints passed manual quality checks |
 | Karich, Burns & Maki 2014 | **abstract** (Crossref) | overall learner-control effect "almost zero (g = 0.05)" |
 | Schmucker et al. 2025 | **abstract** (arXiv) | feedback after incorrect answers; 43,000 assistance actions assessed; effect sizes "may often be too small" for contextual-bandit policies to improve significantly on well-optimised population (MAB) policies |
